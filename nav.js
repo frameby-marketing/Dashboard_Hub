@@ -408,6 +408,32 @@
         padding:10px 8px;
       }
 
+      .fb-sb-weekly {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin:0 8px 10px;
+        padding:11px 10px;
+        border-radius:10px;
+        color:var(--sb-sub);
+        font-size:13px;
+        font-weight:700;
+        text-decoration:none;
+        white-space:nowrap;
+        flex-shrink:0;
+      }
+
+      .fb-sb-weekly:hover,
+      .fb-sb-weekly.active {
+        background:var(--sb-active-bg);
+        color:var(--sb-active);
+      }
+
+      .fb-sb-weekly-mark { display:none; }
+      #${SIDEBAR_ID}.collapsed .fb-sb-weekly { justify-content:center; padding:11px 0; }
+      #${SIDEBAR_ID}.collapsed .fb-sb-weekly-mark { display:block; font-size:12px; font-weight:800; }
+      #${SIDEBAR_ID}.collapsed .fb-sb-weekly-label { display:none; }
+
       .fb-sb-body::-webkit-scrollbar {
         width:6px;
       }
@@ -883,6 +909,14 @@
     });
 
     sidebar.appendChild(body);
+
+    const weekly = document.createElement("a");
+    weekly.className = "fb-sb-weekly" + (currentSeg.toLowerCase() === "weekly" ? " active" : "");
+    weekly.href = "https://frameby-marketing.github.io/Weekly/";
+    weekly.setAttribute("aria-label", "WEEKLY");
+    weekly.innerHTML = '<span class="fb-sb-weekly-mark">W</span><span class="fb-sb-weekly-label">WEEKLY</span>';
+    sidebar.appendChild(weekly);
+
     document.body.insertBefore(sidebar, document.body.firstChild);
 
     syncSidebarTheme();
