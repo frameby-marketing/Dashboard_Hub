@@ -1,143 +1,567 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#eef0f3" />
   <title>FRAMEBY 대시보드 허브</title>
+  <!-- 테마 깜빡임 방지: CSS보다 먼저 저장된 테마를 적용 -->
   <script>
-    (() => {
-      let theme;
+    (function () {
       try {
-        theme = localStorage.getItem("theme") || localStorage.getItem("fb-hub-theme");
-      } catch {}
-      document.documentElement.dataset.theme = ["light", "dark"].includes(theme)
-        ? theme
-        : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var t = localStorage.getItem('theme') || localStorage.getItem('fb-hub-theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
     })();
   </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
   <style>
-    :root {
-      color-scheme: light;
-      --background: #f5f5f7;
-      --surface: #fff;
-      --text: #1d1d1f;
-      --muted: #626268;
-      --line: #e7e7eb;
-      --hover: #f3f6fc;
-      --accent: #005fc7;
-      --accent-surface: #eaf3ff;
-      --shadow: 0 2px 8px rgb(0 0 0 / 3%);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --background: #111113;
-      --surface: #1c1c1e;
-      --text: #f5f5f7;
-      --muted: #aaaab1;
-      --line: #333336;
-      --hover: #272a31;
-      --accent: #89bbff;
-      --accent-surface: #20344e;
-      --shadow: none;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--background); color: var(--text); }
-    header { border-bottom: 1px solid var(--line); background: var(--surface); }
-    .toolbar, main { width: min(100% - 48px, 1000px); margin-inline: auto; }
-    .toolbar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { font-size: 14px; font-weight: 750; letter-spacing: .05em; }
-    .controls, .themes { display: flex; align-items: center; gap: 4px; }
-    .controls { gap: 8px; }
-    .themes { padding: 3px; border: 1px solid var(--line); background: var(--background); border-radius: 10px; }
-    button { color: var(--muted); font: inherit; cursor: pointer; border: 0; background: transparent; }
-    .theme { min-height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; white-space: nowrap; }
-    .theme[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-weight: 650; }
-    .refresh { width: 38px; height: 38px; border-radius: 10px; font-size: 21px; }
-    .refresh:hover, .theme:hover { color: var(--accent); }
-    main { padding-block: clamp(14px, 4vh, 44px); }
-    h1 { margin: 0 0 clamp(12px, 2.7vh, 28px); font-size: clamp(24px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.15; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; min-width: 0; }
-    h2 { margin: 0 0 5px; padding: 0 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
-    .row { display: flex; gap: 10px; min-height: 44px; align-items: center; padding: 0 8px; color: var(--text); text-decoration: none; border-radius: 9px; font-size: 15px; font-weight: 550; }
-    .row + .row { border-top: 1px solid var(--line); }
-    .row:hover { background: var(--hover); color: var(--accent); }
-    .row::after { content: ""; margin-left: auto; width: 6px; height: 6px; flex: none; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-    .featured { color: var(--accent); background: var(--accent-surface); font-weight: 700; padding-inline: 12px; }
-    .featured::after { border-color: currentColor; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    @media (max-width: 600px) {
-      .toolbar, main { width: calc(100% - 28px); }
-      .grid { grid-template-columns: 1fr; gap: 7px; }
-      .panel { padding: 7px 9px; border-radius: 13px; }
-      h2 { margin-bottom: 2px; }
-      .row { min-height: 38px; }
-    }
-    @media (min-width: 601px) and (max-height: 430px) {
-      .toolbar { min-height: 44px; }
-      main { padding-block: 8px; }
-      h1 { font-size: 25px; margin-bottom: 8px; }
-      .grid { gap: 8px; }
-      .panel { padding: 7px; }
-      .row { min-height: 32px; }
-    }
+/* ===== 디자인 토큰 ===== */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eef0f3;
+  --surf: #ffffff;
+  --surf2: #f6f7f9;
+  --line: #e4e6eb;
+  --ink: #111318;
+  --mute: #6b7180;
+  --acc: #1a6be0;
+  --acc-soft: #eaf2fe;
+  --up: #0a8f5a;
+  --dn: #d23c3c;
+  --star: #f5b301;
+  /* 부서 색상 */
+  --mk: #1a6be0;
+  --fi: #0a8f5a;
+  --op: #dd7410;
+  --cx: #d6336c;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #08090b;
+  --surf: #14161b;
+  --surf2: #1b1e25;
+  --line: #262a33;
+  --ink: #eef0f4;
+  --mute: #8d94a3;
+  --acc: #5b9bff;
+  --acc-soft: #15233a;
+  --up: #3fd09a;
+  --dn: #ff7272;
+  --star: #ffc53d;
+  --mk: #5b9bff;
+  --fi: #3fd09a;
+  --op: #ffa548;
+  --cx: #ff7aa8;
+  --shadow: none;
+}
+
+/* ===== 기본 ===== */
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  overflow-x: clip;
+  transition: background-color 0.2s, color 0.2s;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.ic {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ===== 상단 바 ===== */
+.appbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px max(5vw, 16px);
+  background: var(--surf);
+  border-bottom: 1px solid var(--line);
+}
+.logo { font-weight: 800; letter-spacing: 0.14em; font-size: 16px; margin-right: auto; }
+
+.seg {
+  display: flex; padding: 3px;
+  background: var(--surf2); border: 1px solid var(--line); border-radius: 12px;
+}
+.seg button {
+  border: 0; background: none; cursor: pointer;
+  padding: 6px 14px; min-height: 36px; border-radius: 9px; color: var(--mute);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--surf); color: var(--ink); font-weight: 700;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.icon-btn {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; background: none; border-radius: 10px; cursor: pointer; color: var(--ink);
+}
+.icon-btn:hover { background: var(--surf2); }
+
+/* ===== 본문 ===== */
+.page { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 5vw, 64px) max(5vw, 16px); }
+.page-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 20px; }
+.page-head h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; letter-spacing: -0.03em; font-weight: 800; margin: 0; }
+.count { color: var(--mute); font-size: 14px; white-space: nowrap; }
+
+/* 필터 칩 */
+.filters { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 24px; scrollbar-width: none; }
+.chip {
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; min-height: 38px; font-size: 14px; cursor: pointer;
+  background: var(--surf); border: 1px solid var(--line); border-radius: 999px;
+}
+.chip:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+
+/* 부서 섹션 */
+.groups { display: flex; flex-direction: column; gap: 36px; }
+.group-head {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 14px; padding-bottom: 10px;
+  font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+  border-bottom: 2px solid var(--c);
+}
+.group-head .dot { width: 10px; height: 10px; }
+.group-count {
+  font-size: 13px; font-weight: 600; color: var(--c);
+  padding: 1px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+/* 카드 그리드 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+
+.card {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surf); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.card:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--line)); transform: translateY(-2px); }
+.card:hover .thumb svg { transform: scale(1.03); }
+
+.thumb {
+  aspect-ratio: 16 / 10; overflow: hidden;
+  padding: 14px 14px 0;
+  background: color-mix(in srgb, var(--c) 10%, var(--surf2));
+}
+.thumb svg { display: block; width: 100%; height: 100%; transition: transform 0.25s; }
+
+.meta { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px 16px; }
+.meta-text { flex: 1; }
+.meta-title { display: block; font-size: 16px; font-weight: 700; }
+.meta-sub { font-size: 13px; color: var(--mute); }
+
+/* 카드 전체를 링크로 (별 버튼은 위에 올림) */
+.card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.star {
+  position: relative; z-index: 2;
+  width: 36px; height: 36px; margin: -6px -8px 0 0;
+  display: grid; place-items: center;
+  border: 0; background: none; border-radius: 8px; cursor: pointer; color: var(--mute);
+}
+.star:hover { background: var(--surf2); }
+.star[aria-pressed='true'] { color: var(--star); }
+.star[aria-pressed='true'] .ic { fill: currentColor; }
+
+button.card-link { border: 0; padding: 0; margin: 0; background: none; cursor: pointer; }
+.meta-views {
+  margin-left: 8px; padding: 1px 7px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  white-space: nowrap;
+}
+
+/* 하위 보기 선택창 */
+.chooser {
+  width: min(420px, calc(100vw - 32px)); padding: 0;
+  background: var(--surf); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+}
+.chooser::backdrop { background: rgb(8 9 11 / 0.45); }
+.chooser[open] { animation: pop 0.18s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.chooser-head { display: flex; align-items: flex-start; gap: 10px; padding: 20px 16px 12px 20px; }
+.chooser-head .dot { margin-top: 9px; width: 10px; height: 10px; }
+.chooser-text { flex: 1; }
+.chooser-text h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+.chooser-text p { margin: 2px 0 0; font-size: 14px; color: var(--mute); }
+.chooser-list { display: flex; flex-direction: column; gap: 8px; padding: 4px 16px 16px; }
+.choice {
+  display: flex; align-items: center; gap: 12px; min-height: 64px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--surf2); border: 1px solid var(--line);
+}
+.choice:hover, .choice:focus-visible {
+  border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--surf2));
+}
+.choice-text { flex: 1; display: flex; flex-direction: column; }
+.choice-text b { font-size: 16px; }
+.choice-text span { font-size: 13px; color: var(--mute); }
+.choice .ic { color: var(--mute); }
+
+@media (max-width: 600px) {
+  /* 모바일은 하단 시트 */
+  .chooser { width: 100%; max-width: none; margin: auto 0 0; border-radius: 20px 20px 0 0; border-bottom: 0; }
+}
+
+.empty {
+  grid-column: 1 / -1; padding: 48px 16px; text-align: center; color: var(--mute);
+  background: var(--surf); border: 1px dashed var(--line); border-radius: 18px;
+}
+
+@media (max-width: 600px) {
+  .seg button { padding: 6px 10px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
   </style>
 </head>
 <body>
-  <header>
-    <div class="toolbar">
-      <span class="brand">FRAMEBY</span>
-      <div class="controls">
-        <div class="themes" role="group" aria-label="화면 테마">
-          <button class="theme" type="button" data-mode="light" aria-pressed="false">라이트</button>
-          <button class="theme" type="button" data-mode="dark" aria-pressed="false">다크</button>
-        </div>
-        <button class="refresh" type="button" aria-label="새로고침" title="새로고침">↻</button>
-      </div>
+  <header class="appbar">
+    <a class="logo" href="./">FRAMEBY</a>
+    <div class="seg" role="group" aria-label="테마">
+      <button type="button" data-theme-btn="light">라이트</button>
+      <button type="button" data-theme-btn="dark">다크</button>
     </div>
+    <button type="button" class="icon-btn" id="refresh" aria-label="새로고침">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>
+    </button>
   </header>
-  <main>
-    <h1>대시보드 허브</h1>
-    <div class="grid">
-      <section class="panel" aria-labelledby="marketing">
-        <h2 id="marketing">Marketing</h2>
-        <a class="row featured" href="https://frameby-marketing.github.io/Weekly/">주간 종합</a>
-      </section>
-      <section class="panel" aria-labelledby="finance">
-        <h2 id="finance">Finance &amp; Admin</h2>
-        <a class="row" href="https://frameby-marketing.github.io/MARKETING-DASHBOARD/">현금수지</a>
-        <a class="row" href="https://frameby-marketing.github.io/Profit/">영업이익</a>
-        <a class="row" href="https://frameby-marketing.github.io/Finance/">재무</a>
-      </section>
-      <section class="panel" aria-labelledby="operation">
-        <h2 id="operation">Operation</h2>
-        <a class="row" href="https://frameby-marketing.github.io/Operation/#overview">운영 통합</a>
-      </section>
-      <section class="panel" aria-labelledby="cx">
-        <h2 id="cx">CX</h2>
-        <a class="row" href="https://frameby-marketing.github.io/CS/">고객관리 통합</a>
-        <a class="row" href="https://frameby-marketing.github.io/login/">계정 정보</a>
-      </section>
+
+  <main class="page">
+    <div class="page-head">
+      <h1>대시보드 허브</h1>
+      <span class="count" id="count"></span>
     </div>
+    <nav class="filters" id="filters" aria-label="부서 필터"></nav>
+    <div class="groups" id="grid" aria-live="polite"></div>
   </main>
+
+  <!-- 하위 보기 선택창 (views가 있는 대시보드용) -->
+  <dialog class="chooser" id="chooser" aria-labelledby="chooser-title">
+    <div class="chooser-head">
+      <i class="dot"></i>
+      <div class="chooser-text">
+        <h2 id="chooser-title"></h2>
+        <p id="chooser-sub"></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="닫기">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="chooser-list" id="chooser-list"></div>
+  </dialog>
+
   <script>
-    const themeButtons = document.querySelectorAll("[data-mode]");
-    function applyTheme(theme, persist = false) {
-      document.documentElement.dataset.theme = theme;
-      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#111113" : "#f5f5f7";
-      themeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === theme)));
-      if (persist) {
-        try { localStorage.setItem("theme", theme); } catch {}
+(() => {
+  'use strict';
+
+  /* ===== 설정: 대시보드 목록 =====
+   * href: 대시보드 주소
+   * thumb: 아래 THUMBS의 키 (썸네일 모양)
+   * views: 있으면 카드를 눌렀을 때 하위 대시보드를 고르는 선택창이 뜹니다.
+   */
+  const DEPARTMENTS = {
+    mk: 'Marketing',
+    fi: 'Finance & Admin',
+    op: 'Operation',
+    cx: 'CX',
+  };
+
+  const DASHBOARDS = [
+    { id: 'weekly', title: '주간 종합', dept: 'mk', thumb: 'channel', href: 'https://frameby-marketing.github.io/Weekly/' },
+    { id: 'pl', title: '손익·현금흐름', dept: 'fi', thumb: 'margin',
+      views: [
+        { title: '영업이익', desc: '매출, 비용, 영업이익률', href: 'https://frameby-marketing.github.io/Profit/' },
+        { title: '현금수지', desc: '입금, 출금, 현금 잔액', href: 'https://frameby-marketing.github.io/MARKETING-DASHBOARD/' },
+      ] },
+    { id: 'fin', title: '재무상태', dept: 'fi', thumb: 'donut', href: 'https://frameby-marketing.github.io/Finance/' },
+    { id: 'ops', title: '운영 통합', dept: 'op', thumb: 'gauge', href: 'https://frameby-marketing.github.io/Operation/#overview' },
+    { id: 'crm', title: '고객관리 통합', dept: 'cx', thumb: 'cohort', href: 'https://frameby-marketing.github.io/CS/' },
+    { id: 'acct', title: '계정 정보', dept: 'cx', thumb: 'list', href: 'https://frameby-marketing.github.io/login/' },
+  ];
+
+  const DEFAULT_FAVORITES = ['weekly', 'pl', 'crm'];
+  const KEY_THEME = 'theme'; // 다른 대시보드와 같은 키를 써서 테마가 함께 바뀝니다.
+  const KEY_FAV = 'frameby-favorites';
+  const KEY_FILTER = 'frameby-filter';
+
+  /* ===== 저장소 (사용 불가 환경 대비) ===== */
+  const store = {
+    get(k, fallback) {
+      try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); }
+      catch { return fallback; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* noop */ }
+    },
+  };
+
+  const state = {
+    filter: store.get(KEY_FILTER, 'all'),
+    favorites: new Set(store.get(KEY_FAV, DEFAULT_FAVORITES)),
+  };
+
+  /* ===== 썸네일 (SVG, 부서색은 --c, 나머지는 테마 토큰을 그대로 사용) ===== */
+  const C = 'var(--c)', L = 'var(--line)', S2 = 'var(--surf2)', U = 'var(--up)', N = 'var(--dn)';
+  const rect = (x, y, w, h, fill, op = 1, rx = 2) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" opacity="${op}"/>`;
+  const linePath = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+
+  const THUMBS = {
+    // 채널별 성과: KPI 타일 + 추이 영역 + 채널 막대
+    channel() {
+      const s = [32, 35, 31, 38, 41, 39, 44, 47, 45, 52, 55, 58];
+      const mn = Math.min(...s), mx = Math.max(...s);
+      const d = linePath(s.map((v, i) => [8 + i * 8.2, 86 - ((v - mn) / (mx - mn)) * 30]));
+      const kpis = [0, 1, 2].map((i) =>
+        rect(8 + i * 49, 14, 44, 20, S2, 1, 4) + rect(12 + i * 49, 18, 16, 3, L) + rect(12 + i * 49, 25, 24, 5, i ? L : C)
+      ).join('');
+      const bars = [38, 29, 20, 12].map((w, i) =>
+        rect(106, 48 + i * 10, 9, 4, L) + rect(118, 48 + i * 10, w * 0.9, 4, C, 1 - i * 0.2)
+      ).join('');
+      return kpis +
+        `<path d="${d} L98.2 92 L8 92Z" fill="${C}" opacity=".16"/>` +
+        `<path d="${d}" fill="none" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>` + bars;
+    },
+    // 입출금 워터폴
+    waterfall() {
+      const k = 1.15;
+      let level = 40;
+      let out = rect(8, 90 - level * k, 12, level * k, C, 0.85);
+      [14, -8, 10, -18, -12, 6, -9].forEach((d, i) => {
+        const a = level, b = level + d;
+        out += rect(25 + i * 17, 90 - Math.max(a, b) * k, 12, Math.abs(d) * k, d > 0 ? U : N, 0.9, 1.5);
+        level = b;
+      });
+      return out + rect(144, 90 - level * k, 12, level * k, C, 0.85) +
+        `<line x1="6" y1="90.5" x2="158" y2="90.5" stroke="${L}"/>`;
+    },
+    // 매출·비용 막대 + 이익률 선
+    margin() {
+      const rev = [40, 44, 42, 48, 50, 54], cost = [34, 37, 36, 40, 41, 43];
+      const pts = [];
+      let out = '';
+      rev.forEach((v, i) => {
+        const x = 12 + i * 24;
+        out += rect(x, 90 - v, 8, v, C, 0.3, 1.5) + rect(x + 9, 90 - cost[i], 8, cost[i], C, 1, 1.5);
+        pts.push([x + 8.5, 26 - (v - cost[i] - 6) * 1.2]);
+      });
+      return out +
+        `<path d="${linePath(pts)}" fill="none" stroke="var(--ink)" stroke-width="1.5" opacity=".7"/>` +
+        pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="var(--surf)" stroke="var(--ink)" stroke-width="1.3" opacity=".8"/>`).join('');
+    },
+    // 자산·부채 구성 도넛 + 표
+    donut() {
+      const c = 2 * Math.PI * 22;
+      let cum = 0, out = '';
+      [[0.5, 1], [0.3, 0.6], [0.2, 0.28]].forEach(([p, op]) => {
+        out += `<circle cx="40" cy="52" r="22" fill="none" stroke="${C}" stroke-width="11" opacity="${op}"
+          stroke-dasharray="${(p * c - 1.5).toFixed(1)} ${c.toFixed(1)}" stroke-dashoffset="${(-cum * c).toFixed(1)}"
+          transform="rotate(-90 40 52)"/>`;
+        cum += p;
+      });
+      return out + [0, 1, 2, 3, 4].map((i) =>
+        rect(78, 26 + i * 12, i ? 36 : 30, 4, i ? L : C) + rect(130, 26 + i * 12, 22, 4, L, 0.8) +
+        (i < 4 ? `<line x1="78" x2="152" y1="${34.5 + i * 12}" y2="${34.5 + i * 12}" stroke="${L}" opacity=".6"/>` : '')
+      ).join('');
+    },
+    // 센터별 처리율 게이지 + 일별 상태
+    gauge() {
+      const gauges = [[32, 98, C], [80, 92, C], [128, 71, N]].map(([cx, v, f]) => {
+        const arc = `M${cx - 17} 46 A17 17 0 0 1 ${cx + 17} 46`;
+        return `<path d="${arc}" fill="none" stroke="${L}" stroke-width="6" stroke-linecap="round"/>` +
+          `<path d="${arc}" pathLength="100" stroke-dasharray="${v} 100" fill="none" stroke="${f}" stroke-width="6" stroke-linecap="round"/>` +
+          rect(cx - 10, 54, 20, 3, L);
+      }).join('');
+      const cells = Array.from({ length: 14 }, (_, i) =>
+        rect(8 + i * 10.6, 70, 8.6, 14, [5, 11].includes(i) ? N : C, i === 8 ? 0.35 : 0.8, 2)
+      ).join('');
+      return gauges + cells;
+    },
+    // 재구매 코호트 히트맵
+    cohort() {
+      let out = '';
+      for (let i = 0; i < 6; i++) {
+        const y = 14 + i * 12;
+        out += rect(8, y + 3, 14, 4, L);
+        for (let j = 0; j < 8 - i; j++) {
+          out += rect(28 + j * 16, y, 14, 10, C, Math.max(0.1, 0.95 - j * 0.12 - i * 0.02), 1.5);
+        }
       }
+      return out;
+    },
+    // 계정 목록
+    list() {
+      return rect(8, 12, 144, 10, S2, 1, 5) + [0, 1, 2, 3, 4].map((i) => {
+        const y = 30 + i * 12, bad = i === 3;
+        return `<circle cx="14" cy="${y + 4}" r="4" fill="${C}" opacity="${0.25 + i * 0.15}"/>` +
+          rect(24, y + 2, 40 - (i % 3) * 8, 4, L) + rect(82, y + 2, 24, 4, L, 0.6) +
+          rect(124, y, 28, 8, bad ? N : U, 0.22, 4) + rect(130, y + 3, 16, 2, bad ? N : U, 0.9, 1);
+      }).join('');
+    },
+  };
+
+  const thumbSvg = (key) =>
+    `<svg viewBox="0 0 160 100" aria-hidden="true">${rect(0, 0, 160, 110, 'var(--surf)', 1, 8)}${(THUMBS[key] || THUMBS.list)()}</svg>`;
+
+  /* ===== 유틸 ===== */
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const starIcon = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
+
+  /* ===== 렌더 ===== */
+  function renderFilters() {
+    const items = [['all', '전체'], ['fav', '즐겨찾기'], ...Object.entries(DEPARTMENTS)];
+    if (!items.some(([k]) => k === state.filter)) state.filter = 'all';
+    $('filters').innerHTML = items.map(([k, name]) => `
+      <button type="button" class="chip" data-filter="${k}" aria-pressed="${state.filter === k}">
+        ${k in DEPARTMENTS ? `<i class="dot" style="--c:var(--${k})"></i>` : ''}${esc(name)}
+      </button>`).join('');
+  }
+
+  function renderGrid() {
+    const list = DASHBOARDS.filter((d) =>
+      state.filter === 'all' ? true : state.filter === 'fav' ? state.favorites.has(d.id) : d.dept === state.filter
+    );
+    $('count').textContent = `${list.length}개 대시보드`;
+
+    if (!list.length) {
+      $('grid').innerHTML = `<div class="empty">${
+        state.filter === 'fav' ? '즐겨찾기한 대시보드가 없어요. 별을 눌러 추가하세요.' : '이 부서에는 아직 대시보드가 없어요.'
+      }</div>`;
+      return;
     }
-    applyTheme(document.documentElement.dataset.theme);
-    themeButtons.forEach(button => button.addEventListener("click", () => applyTheme(button.dataset.mode, true)));
-    document.querySelector(".refresh").addEventListener("click", () => location.reload());
-    window.addEventListener("storage", event => {
-      if (event.key === "theme" && ["light", "dark"].includes(event.newValue)) applyTheme(event.newValue);
-    });
+
+    // 부서별 섹션으로 묶어서 렌더 (DEPARTMENTS 순서 유지)
+    $('grid').innerHTML = Object.keys(DEPARTMENTS)
+      .filter((dept) => list.some((d) => d.dept === dept))
+      .map((dept) => {
+        const items = list.filter((d) => d.dept === dept);
+        return `
+        <section class="group" style="--c:var(--${dept})" aria-labelledby="g-${dept}">
+          <h2 class="group-head" id="g-${dept}">
+            <i class="dot"></i>${esc(DEPARTMENTS[dept])}<span class="group-count">${items.length}</span>
+          </h2>
+          <div class="grid">${items.map(cardHtml).join('')}</div>
+        </section>`;
+      }).join('');
+  }
+
+  function cardHtml(d) {
+      const fav = state.favorites.has(d.id);
+      return `
+      <article class="card" style="--c:var(--${d.dept})">
+        <div class="thumb">${thumbSvg(d.thumb)}</div>
+        <div class="meta">
+          <div class="meta-text">
+            <span class="meta-title">${esc(d.title)}</span>
+            ${d.views ? `<span class="meta-sub">${d.views.map((v) => esc(v.title)).join(', ')}<span class="meta-views">${d.views.length}개 보기</span></span>` : ''}
+          </div>
+          <button type="button" class="star" data-star="${esc(d.id)}" aria-pressed="${fav}"
+            aria-label="${esc(d.title)} 즐겨찾기 ${fav ? '해제' : '추가'}">${starIcon}</button>
+        </div>
+        ${d.views
+          ? `<button type="button" class="card-link" data-choose="${esc(d.id)}" aria-haspopup="dialog" aria-label="${esc(d.title)} 보기 선택"></button>`
+          : `<a class="card-link" href="${esc(d.href)}" aria-label="${esc(d.title)} 열기"></a>`}
+      </article>`;
+  }
+
+  /* ===== 하위 보기 선택창 ===== */
+  const chooser = $('chooser');
+  function openChooser(id) {
+    const d = DASHBOARDS.find((x) => x.id === id);
+    if (!d || !d.views) return;
+    chooser.style.setProperty('--c', `var(--${d.dept})`);
+    $('chooser-title').textContent = d.title;
+    $('chooser-sub').textContent = '어떤 대시보드로 이동할까요?';
+    $('chooser-list').innerHTML = d.views.map((v) => `
+      <a class="choice" href="${esc(v.href)}">
+        <span class="choice-text"><b>${esc(v.title)}</b><span>${esc(v.desc || '')}</span></span>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>`).join('');
+    if (typeof chooser.showModal === 'function') chooser.showModal();
+    else chooser.setAttribute('open', '');
+    chooser.querySelector('.choice')?.focus();
+  }
+  const closeChooser = () => (chooser.close ? chooser.close() : chooser.removeAttribute('open'));
+  chooser.addEventListener('click', (e) => {
+    // 바깥(배경) 클릭, 닫기 버튼, 항목 선택 시 닫기
+    if (e.target === chooser || e.target.closest('[data-close]') || e.target.closest('.choice')) closeChooser();
+  });
+
+  function render() { renderFilters(); renderGrid(); }
+
+  /* ===== 테마 ===== */
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t === 'dark' ? '#08090b' : '#eef0f3';
+    document.querySelectorAll('[data-theme-btn]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.themeBtn === t))
+    );
+  }
+  const saveTheme = (t) => { try { localStorage.setItem(KEY_THEME, t); } catch { /* noop */ } };
+
+  /* ===== 이벤트 ===== */
+  document.querySelectorAll('[data-theme-btn]').forEach((b) =>
+    b.addEventListener('click', () => { setTheme(b.dataset.themeBtn); saveTheme(b.dataset.themeBtn); })
+  );
+
+  $('filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-filter]');
+    if (!b) return;
+    state.filter = b.dataset.filter;
+    store.set(KEY_FILTER, state.filter);
+    render();
+  });
+
+  $('grid').addEventListener('click', (e) => {
+    const choose = e.target.closest('[data-choose]');
+    if (choose) { openChooser(choose.dataset.choose); return; }
+    const b = e.target.closest('[data-star]');
+    if (!b) return;
+    e.preventDefault();
+    const id = b.dataset.star;
+    state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
+    store.set(KEY_FAV, [...state.favorites]);
+    renderGrid();
+  });
+
+  $('refresh').addEventListener('click', () => location.reload());
+
+  // 다른 탭/대시보드에서 테마를 바꾸면 따라 바뀜
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY_THEME && (e.newValue === 'light' || e.newValue === 'dark')) setTheme(e.newValue);
+  });
+
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  render();
+})();
+
   </script>
 </body>
 </html>
