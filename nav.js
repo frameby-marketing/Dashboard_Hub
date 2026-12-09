@@ -36,19 +36,9 @@
       name: "Marketing",
       items: [
         {
-          id: "main",
-          name: "전체 플랫폼 매출",
-          url: "https://frameby-marketing.github.io/MAIN-/"
-        },
-        {
-          id: "product",
-          name: "제품별 성과",
-          url: "https://frameby-marketing.github.io/Product/"
-        },
-        {
-          id: "ads",
-          name: "광고",
-          url: "https://frameby-marketing.github.io/ADS/"
+          id: "weekly",
+          name: "주간 종합",
+          url: "https://frameby-marketing.github.io/Weekly/"
         }
       ]
     },
@@ -236,6 +226,10 @@
     sidebar.classList.toggle("collapsed", value);
     document.body.classList.toggle("fb-sidebar-collapsed", value);
 
+    sidebar.querySelectorAll(".fb-dept-head").forEach(head => {
+      head.setAttribute("aria-expanded", String(!value && head.parentElement.classList.contains("open")));
+    });
+
     const toggle = sidebar.querySelector(".fb-sb-toggle");
 
     if (toggle) {
@@ -256,55 +250,49 @@
 
     style.textContent = `
       #${SIDEBAR_ID} {
-        --sb-bg:#12151c;
-        --sb-border:#2a2f3d;
-        --sb-text:#eef0f5;
-        --sb-sub:#c7cede;
-        --sb-muted:#9aa3b8;
-        --sb-control:#1a1f2c;
-        --sb-hover:#232838;
-        --sb-scroll:#2a2f3d;
-        --sb-caret:#6d7690;
-        --sb-dot:#4b5468;
-        --sb-active-bg:rgba(91,140,255,.15);
-        --sb-open-bg:rgba(91,140,255,.10);
-        --sb-active:#8fb1ff;
-        --sb-active-dot:#8fb1ff;
+        color-scheme: dark;
+        --sb-bg:#1c1c1e;
+        --sb-border:#343437;
+        --sb-text:#f5f5f7;
+        --sb-sub:#e3e3e7;
+        --sb-muted:#aaaab1;
+        --sb-control:#262629;
+        --sb-hover:#303034;
+        --sb-scroll:#444449;
+        --sb-caret:#a4a4aa;
+        --sb-active-bg:#20344e;
+        --sb-open-bg:#27272a;
+        --sb-active:#89bbff;
 
         position:fixed;
-        top:0;
-        left:0;
-        bottom:0;
+        inset:0 auto 0 0;
         z-index:99999;
         display:flex;
         flex-direction:column;
         width:${WIDTH_OPEN}px;
         background:var(--sb-bg);
         border-right:1px solid var(--sb-border);
-        font-family:-apple-system,BlinkMacSystemFont,"Pretendard",
-          "Apple SD Gothic Neo",sans-serif;
-        transition:width .18s ease,background-color .15s ease,
-          border-color .15s ease;
+        font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",
+          "Segoe UI","Malgun Gothic",sans-serif;
+        transition:width .18s ease,background-color .15s ease;
         overflow:hidden;
         box-sizing:border-box;
       }
 
-      html[data-theme="light"] #${SIDEBAR_ID},
-      #${SIDEBAR_ID} [data-theme="light"] {
-        --sb-bg:#ffffff;
-        --sb-border:#e5e7eb;
-        --sb-text:#1a1d23;
-        --sb-sub:#3f4652;
-        --sb-muted:#6b7280;
-        --sb-control:#f5f6f8;
-        --sb-hover:#eceef1;
-        --sb-scroll:#d6d9df;
-        --sb-caret:#8a919d;
-        --sb-dot:#a4aab4;
-        --sb-active-bg:rgba(42,120,214,.10);
-        --sb-open-bg:rgba(42,120,214,.07);
-        --sb-active:#2a78d6;
-        --sb-active-dot:#2a78d6;
+      #${SIDEBAR_ID}[data-theme="light"] {
+        color-scheme:light;
+        --sb-bg:#f8f8fa;
+        --sb-border:#e2e2e7;
+        --sb-text:#1d1d1f;
+        --sb-sub:#313136;
+        --sb-muted:#626268;
+        --sb-control:#ededf1;
+        --sb-hover:#e7e7ed;
+        --sb-scroll:#d2d2d9;
+        --sb-caret:#717178;
+        --sb-active-bg:#e4efff;
+        --sb-open-bg:#ededf1;
+        --sb-active:#005fc7;
       }
 
       #${SIDEBAR_ID} * {
@@ -320,7 +308,7 @@
         align-items:center;
         justify-content:space-between;
         gap:8px;
-        padding:14px 12px;
+        padding:10px 12px;
         border-bottom:1px solid var(--sb-border);
         flex-shrink:0;
       }
@@ -358,8 +346,8 @@
 
       .fb-sb-toggle {
         flex-shrink:0;
-        width:28px;
-        height:28px;
+        width:36px;
+        height:36px;
         border-radius:8px;
         border:1px solid var(--sb-border);
         background:var(--sb-control);
@@ -377,7 +365,7 @@
 
       #${SIDEBAR_ID}.collapsed .fb-sb-top {
         justify-content:center;
-        padding:14px 8px;
+        padding:10px 8px;
       }
 
       #${SIDEBAR_ID}:not(.collapsed) {
@@ -407,32 +395,6 @@
         overflow-x:hidden;
         padding:10px 8px;
       }
-
-      .fb-sb-weekly {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        margin:0 8px 10px;
-        padding:11px 10px;
-        border-radius:10px;
-        color:var(--sb-sub);
-        font-size:13px;
-        font-weight:700;
-        text-decoration:none;
-        white-space:nowrap;
-        flex-shrink:0;
-      }
-
-      .fb-sb-weekly:hover,
-      .fb-sb-weekly.active {
-        background:var(--sb-active-bg);
-        color:var(--sb-active);
-      }
-
-      .fb-sb-weekly-mark { display:none; }
-      #${SIDEBAR_ID}.collapsed .fb-sb-weekly { justify-content:center; padding:11px 0; }
-      #${SIDEBAR_ID}.collapsed .fb-sb-weekly-mark { display:block; font-size:12px; font-weight:800; }
-      #${SIDEBAR_ID}.collapsed .fb-sb-weekly-label { display:none; }
 
       .fb-sb-body::-webkit-scrollbar {
         width:6px;
@@ -520,11 +482,13 @@
       .fb-dept-items {
         display:grid;
         grid-template-rows:0fr;
+        visibility:hidden;
         transition:grid-template-rows .18s ease;
       }
 
       .fb-dept.open .fb-dept-items {
         grid-template-rows:1fr;
+        visibility:visible;
       }
 
       .fb-dept-items-inner {
@@ -539,8 +503,8 @@
       .fb-item {
         display:flex;
         align-items:center;
-        gap:9px;
-        padding:9px 10px 9px 32px;
+        min-height:36px;
+        padding:7px 10px 7px 40px;
         border-radius:9px;
         color:var(--sb-muted);
         font-size:13px;
@@ -561,23 +525,10 @@
         color:var(--sb-text);
       }
 
-      .fb-item-dot {
-        flex-shrink:0;
-        width:6px;
-        height:6px;
-        border-radius:50%;
-        background:var(--sb-dot);
-      }
-
       .fb-item.active {
         background:var(--sb-active-bg);
         color:var(--sb-active);
         font-weight:600;
-      }
-
-      .fb-item.active .fb-item-dot {
-        background:var(--sb-active-dot);
-        box-shadow:0 0 8px var(--sb-active-dot);
       }
 
       #${SIDEBAR_ID} .fb-group-head {
@@ -708,6 +659,7 @@
   function render() {
     const sidebar = document.createElement("nav");
     sidebar.id = SIDEBAR_ID;
+    sidebar.setAttribute("aria-label", "대시보드 내비게이션");
 
     if (isCollapsed()) {
       sidebar.classList.add("collapsed");
@@ -760,7 +712,7 @@
       cancelClose();
 
       closeTimer = window.setTimeout(() => {
-        setCollapsed(true);
+        if (!sidebar.contains(document.activeElement)) setCollapsed(true);
       }, 180);
     });
 
@@ -768,12 +720,13 @@
     sidebar.addEventListener("click", ev => {
       cancelClose();
 
-      if (!isCollapsed()) return;
+      if (!isCollapsed() || !ev.target.closest(".fb-dept-head")) return;
 
       ev.preventDefault();
       ev.stopPropagation();
 
       setCollapsed(false);
+      openExclusively(ev.target.closest(".fb-dept").dataset.dept);
     }, true);
 
     toggleBtn.addEventListener("click", () => {
@@ -785,7 +738,7 @@
         cancelClose();
         setCollapsed(true);
         toggleBtn.focus();
-      } else if (ev.key === "Tab" || ev.key === "ArrowRight") {
+      } else if (ev.key === "ArrowRight" && isCollapsed()) {
         cancelClose();
         setCollapsed(false);
       }
@@ -802,6 +755,8 @@
 
     const body = document.createElement("div");
     body.className = "fb-sb-body";
+    body.id = "fb-sb-menu";
+    toggleBtn.setAttribute("aria-controls", body.id);
 
     DEPARTMENTS.forEach(dept => {
       const wrap = document.createElement("div");
@@ -814,13 +769,17 @@
       const head = document.createElement("button");
       head.type = "button";
       head.className = "fb-dept-head";
+      head.setAttribute("aria-expanded", String(openDeptId === dept.id && !isCollapsed()));
+      head.setAttribute("aria-controls", "fb-sb-items-" + dept.id);
+      head.setAttribute("aria-label", dept.name);
+      head.title = dept.name;
 
       head.innerHTML = `
-        <span class="fb-dept-collapsed-mark">
+        <span class="fb-dept-collapsed-mark" aria-hidden="true">
           ${dept.name.charAt(0).toUpperCase()}
         </span>
         <span class="fb-dept-name">${dept.name}</span>
-        <span class="fb-dept-caret">▸</span>
+        <span class="fb-dept-caret" aria-hidden="true">▸</span>
       `;
 
       head.addEventListener("click", () => {
@@ -832,6 +791,7 @@
 
       const itemsOuter = document.createElement("div");
       itemsOuter.className = "fb-dept-items";
+      itemsOuter.id = "fb-sb-items-" + dept.id;
 
       const itemsInner = document.createElement("div");
       itemsInner.className = "fb-dept-items-inner";
@@ -844,18 +804,16 @@
         a.dataset.item = item.id;
         a.href = itemHref(dept, item);
 
-        const dot = document.createElement("span");
-        dot.className = "fb-item-dot";
-
         const label = document.createElement("span");
         label.textContent = item.name;
 
-        a.append(dot, label);
+        a.appendChild(label);
 
         a.addEventListener("click", ev => {
           onItemClick(ev, dept, item);
           cancelClose();
           setCollapsed(true);
+          if (ev.defaultPrevented) toggleBtn.focus();
         });
 
         target.appendChild(a);
@@ -910,13 +868,6 @@
 
     sidebar.appendChild(body);
 
-    const weekly = document.createElement("a");
-    weekly.className = "fb-sb-weekly" + (currentSeg.toLowerCase() === "weekly" ? " active" : "");
-    weekly.href = "https://frameby-marketing.github.io/Weekly/";
-    weekly.setAttribute("aria-label", "WEEKLY");
-    weekly.innerHTML = '<span class="fb-sb-weekly-mark">W</span><span class="fb-sb-weekly-label">WEEKLY</span>';
-    sidebar.appendChild(weekly);
-
     document.body.insertBefore(sidebar, document.body.firstChild);
 
     syncSidebarTheme();
@@ -936,11 +887,10 @@
     });
 
     document.querySelectorAll(`#${SIDEBAR_ID} .fb-item`).forEach(el => {
-      el.classList.toggle(
-        "active",
-        el.dataset.dept === active.deptId
-          && el.dataset.item === active.itemId
-      );
+      const isActive = el.dataset.dept === active.deptId && el.dataset.item === active.itemId;
+      el.classList.toggle("active", isActive);
+      if (isActive) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
     });
   }
 
