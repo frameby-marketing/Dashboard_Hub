@@ -229,9 +229,42 @@ button.card-link { border: 0; padding: 0; margin: 0; background: none; cursor: p
   background: var(--surf); border: 1px dashed var(--line); border-radius: 18px;
 }
 
+/* ===== 모바일: 썸네일을 앱 아이콘 크기로, 카드는 리스트 행으로 ===== */
 @media (max-width: 600px) {
   .seg button { padding: 6px 10px; }
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .page { padding-top: 24px; }
+  .page-head { margin-bottom: 14px; }
+  .filters { margin-bottom: 20px; }
+  .groups { gap: 24px; }
+  .group-head { font-size: 16px; margin-bottom: 10px; padding-bottom: 8px; }
+
+  /* 부서별로 하나의 패널 안에 행으로 나열 */
+  .grid {
+    display: flex; flex-direction: column; gap: 0;
+    background: var(--surf); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+  }
+  .card {
+    flex-direction: row; align-items: center; gap: 14px;
+    padding: 10px 12px; min-height: 76px;
+    border: 0; border-radius: 0; box-shadow: none; background: none;
+  }
+  .card + .card { border-top: 1px solid var(--line); }
+  .card:hover { transform: none; border-color: var(--line); }
+  .card:active { background: var(--surf2); }
+  .card:hover .thumb svg { transform: none; }
+
+  /* 아이폰 앱 아이콘 크기 (56px, 둥근 모서리) */
+  .thumb {
+    flex: none; width: 56px; height: 56px; aspect-ratio: auto;
+    padding: 7px 5px; border-radius: 14px;
+    display: grid; place-items: center;
+  }
+  .thumb svg { height: auto; }
+
+  .meta { flex: 1; align-items: center; padding: 0; }
+  .meta-title { font-size: 16px; }
+  .meta-sub { display: block; margin-top: 2px; }
+  .star { margin: 0 -6px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
