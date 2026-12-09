@@ -1,586 +1,143 @@
-<!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<!doctype html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<script>
-  /* 모든 대시보드와 같은 키를 사용하고, 화면이 그려지기 전에 저장 테마를 복원합니다. */
-  (function () {
-    try {
-      var saved = localStorage.getItem("theme");
-      var legacy = localStorage.getItem("fb-hub-theme");
-      var theme = saved === "light" || saved === "dark"
-        ? saved
-        : (legacy === "light" || legacy === "dark" ? legacy : "dark");
-      localStorage.setItem("theme", theme);
-      localStorage.removeItem("fb-hub-theme");
-      document.documentElement.setAttribute("data-theme", theme);
-    } catch (e) {}
-  })();
-</script>
-<title>Frameby Dashboard Hub</title>
-<style>
-  :root{
-    --bg:#000000;
-    --grid-line:rgba(255,255,255,.025);
-    --card:#151923;
-    --card-hover:#1b2130;
-    --text:#eef0f5;
-    --sub:#8b93a7;
-    --sub2:#5b6273;
-    --border:#242a38;
-    --topbar-bg:rgba(0,0,0,.72);
-    --shadow:rgba(0,0,0,.5);
-  }
-  html[data-theme="light"]{
-    --bg:#f4f5f8;
-    --grid-line:rgba(15,17,23,.04);
-    --card:#ffffff;
-    --card-hover:#f6f7fa;
-    --text:#14161c;
-    --sub:#5b6273;
-    --sub2:#8b93a7;
-    --border:#e4e6eb;
-    --topbar-bg:rgba(255,255,255,.78);
-    --shadow:rgba(15,23,42,.12);
-  }
-  *{box-sizing:border-box;}
-  html,body{height:100%;}
-  html{ overflow-x:hidden; width:100%; }
-  body{
-    margin:0;
-    width:100%;
-    max-width:100vw;
-    overflow-x:hidden;
-    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Segoe UI",sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    position:relative;
-    transition:background .2s ease, color .2s ease;
-  }
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size:44px 44px;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
-    pointer-events:none;
-    z-index:0;
-  }
-
-  /* top bar */
-  .topbar{
-    position:sticky;
-    top:0;
-    width:100%;
-    z-index:10;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:14px 32px;
-    background:var(--topbar-bg);
-    backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--border);
-    transition:background .2s ease, border-color .2s ease;
-  }
-  .brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .brand img.logo{
-    height:34px;
-    width:auto;
-    display:block;
-  }
-  .brand .word{
-    font-size:13px;
-    font-weight:700;
-    letter-spacing:.02em;
-    color:var(--text);
-  }
-  .brand .word small{
-    display:block;
-    font-size:10px;
-    font-weight:500;
-    color:var(--sub2);
-    letter-spacing:.08em;
-  }
-
-  .top-right{
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .theme-toggle{
-    display:flex;
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:999px;
-    padding:3px;
-    gap:2px;
-  }
-  .theme-btn{
-    border:none;
-    background:transparent;
-    color:var(--sub2);
-    font-size:13px;
-    line-height:1;
-    padding:7px 11px;
-    border-radius:999px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:5px;
-    font-weight:600;
-    transition:background .15s ease, color .15s ease;
-  }
-  .theme-btn.active{
-    background:rgba(91,140,255,.16);
-    color:#5b8cff;
-  }
-
-  /* main */
-  main{
-    position:relative;
-    z-index:1;
-    width:100%;
-    max-width:1080px;
-    padding:56px 24px 48px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:3000px;
-  }
-  .section{
-    width:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:22px;
-  }
-  .section-head{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    width:100%;
-    padding-bottom:14px;
-    border-bottom:2px solid #5b8cff;
-  }
-  .section-dot{
-    width:11px;
-    height:11px;
-    border-radius:50%;
-    background:#5b8cff;
-    flex:none;
-    box-shadow:0 0 0 4px rgba(91,140,255,.18);
-  }
-  .section-label{
-    font-size:22px;
-    font-weight:800;
-    letter-spacing:-.3px;
-    color:var(--text);
-    white-space:nowrap;
-  }
-  .section.section-spaced{
-    margin-top:160px;
-  }
-  .row{
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:20px;
-    width:100%;
-  }
-  .row.row-left{
-    justify-content:flex-start;
-  }
-
-  a.card{
-    --accent:#5b8cff;
-    text-decoration:none;
-    color:var(--text);
-    background:linear-gradient(180deg, var(--card), var(--card));
-    border:1px solid var(--border);
-    border-radius:18px;
-    padding:24px;
-    width:300px;
-    height:216px;
-    flex:0 0 300px;
-    display:flex;
-    flex-direction:column;
-    gap:16px;
-    position:relative;
-    overflow:hidden;
-    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
-  }
-  a.card::after{
-    content:"";
-    position:absolute;
-    inset:-1px;
-    border-radius:18px;
-    padding:1px;
-    background:linear-gradient(135deg, var(--accent), transparent 40%);
-    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-    mask-composite:exclude;
-    opacity:0;
-    transition:opacity .18s ease;
-    pointer-events:none;
-  }
-  a.card:hover{
-    transform:translateY(-4px);
-    background:var(--card-hover);
-    box-shadow:0 16px 32px -12px var(--shadow), 0 0 0 1px rgba(255,255,255,.02);
-  }
-  a.card:hover::after{opacity:1;}
-
-  .card-top{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-  }
-  .icon{
-    font-size:22px;
-    width:44px;
-    height:44px;
-    border-radius:12px;
-    background:color-mix(in srgb, var(--accent) 16%, transparent);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  .tag{
-    font-size:10px;
-    font-weight:700;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color:var(--accent);
-    background:color-mix(in srgb, var(--accent) 14%, transparent);
-    border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    padding:4px 9px;
-    border-radius:999px;
-  }
-  .card h2{
-    font-size:16.5px;
-    margin:0;
-    font-weight:700;
-    letter-spacing:-.01em;
-  }
-  .card p{
-    font-size:12.5px;
-    color:var(--sub);
-    margin:0;
-    line-height:1.55;
-  }
-  .card-foot{
-    margin-top:auto;
-    padding-top:14px;
-    border-top:1px solid var(--border);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-  }
-  .card-foot .live{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:11px;
-    color:var(--sub2);
-  }
-  .card-foot .live .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:#34d399;
-  }
-  .card-foot .go{
-    font-size:12px;
-    font-weight:600;
-    color:var(--sub2);
-    transition:color .18s ease, transform .18s ease;
-  }
-  a.card:hover .card-foot .go{
-    color:var(--accent);
-    transform:translateX(2px);
-  }
-
-
-  footer{
-    position:relative;
-    z-index:1;
-    margin-top:8px;
-    padding:22px 24px 40px;
-    color:var(--sub2);
-    font-size:11.5px;
-    text-align:center;
-    border-top:1px solid var(--border);
-    width:100%;
-    max-width:1080px;
-  }
-
-  .refresh-fab{
-    position:fixed;
-    right:24px;
-    bottom:24px;
-    z-index:20;
-    display:inline-flex;
-    align-items:center;
-    justify-content:flex-start;
-    gap:8px;
-    width:auto;
-    height:40px;
-    padding:0 16px 0 8px;
-    margin:0;
-    border-radius:999px;
-    border:1px solid var(--border);
-    background:var(--card);
-    color:var(--text);
-    font-size:13px;
-    font-weight:600;
-    line-height:1;
-    white-space:nowrap;
-    cursor:pointer;
-    box-shadow:0 8px 20px -10px var(--shadow);
-    transition:background .18s ease, border-color .18s ease, transform .15s ease;
-  }
-  .refresh-fab:hover{
-    background:var(--card-hover);
-    border-color:#5b8cff;
-    transform:translateY(-2px);
-  }
-  .refresh-fab .icon{
-    flex:none;
-    width:24px;
-    height:24px;
-    border-radius:50%;
-    background:rgba(91,140,255,.16);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:12px;
-    line-height:1;
-  }
-  .refresh-fab.spinning .icon{
-    animation:fb-spin .6s linear;
-  }
-  @keyframes fb-spin{
-    from{transform:rotate(0deg);}
-    to{transform:rotate(360deg);}
-  }
-
-  /* Fluid desktop-style hub: use CSS viewport width, not device names. */
-  html { -webkit-text-size-adjust:100%; }
-  body { min-height:100svh; }
-  main { gap:0; }
-  .grid { width:100%; min-width:0; }
-  .row, .row.row-left {
-    display:grid;
-    grid-template-columns:repeat(3, minmax(0, 1fr));
-    align-items:stretch;
-  }
-  a.card {
-    width:auto;
-    min-width:0;
-    height:auto;
-    min-height:216px;
-    overflow-wrap:anywhere;
-  }
-  .section.section-spaced { margin-top:64px; }
-  .section-label { white-space:normal; }
-  .topbar {
-    padding-left:max(24px, env(safe-area-inset-left));
-    padding-right:max(24px, env(safe-area-inset-right));
-    padding-top:max(14px, env(safe-area-inset-top));
-    flex-shrink:0;
-  }
-  .theme-btn { min-height:38px; }
-  .refresh-fab {
-    min-height:44px;
-    right:max(16px, env(safe-area-inset-right));
-    bottom:max(16px, env(safe-area-inset-bottom));
-  }
-  footer { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
-  a.card:focus-visible, button:focus-visible {
-    outline:2px solid #5b8cff;
-    outline-offset:4px;
-  }
-  @media (min-width:600px) and (max-width:1023px) {
-    main { padding:28px max(20px, env(safe-area-inset-right)) 28px max(20px, env(safe-area-inset-left)); }
-    .section { gap:16px; }
-    .section.section-spaced { margin-top:32px; }
-    .section-head { padding-bottom:10px; }
-    .section-label { font-size:20px; }
-    .row, .row.row-left { gap:12px; }
-    a.card { padding:16px; min-height:200px; gap:12px; border-radius:16px; }
-    .card h2 { font-size:16px; line-height:1.4; }
-    .card p { font-size:12px; }
-    .card-foot { padding-top:10px; gap:6px; flex-wrap:wrap; }
-    .icon { width:38px; height:38px; font-size:20px; }
-    .tag { padding:4px 7px; }
-  }
-  @media (max-width:599px) {
-    .topbar { padding:12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); flex-wrap:wrap; gap:8px; }
-    .brand .word { font-size:12px; }
-    .theme-btn { min-height:38px; padding:6px 9px; font-size:12px; }
-    main { padding:28px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left)); }
-    .section { gap:16px; }
-    .section.section-spaced { margin-top:36px; }
-    .section-label { font-size:20px; }
-    .row, .row.row-left { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
-    a.card { min-height:200px; padding:18px; gap:12px; }
-    .card-foot { gap:6px; flex-wrap:wrap; }
-  }
-  @media (max-width:479px) {
-    .row, .row.row-left { grid-template-columns:minmax(0, 1fr); }
-    a.card { min-height:0; padding:20px; }
-  }
-  @media (hover:none) {
-    a.card:hover { transform:none; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    *, *::before, *::after { transition:none !important; animation:none !important; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>FRAMEBY 대시보드 허브</title>
+  <script>
+    (() => {
+      let theme;
+      try {
+        theme = localStorage.getItem("theme") || localStorage.getItem("fb-hub-theme");
+      } catch {}
+      document.documentElement.dataset.theme = ["light", "dark"].includes(theme)
+        ? theme
+        : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f5f7;
+      --surface: #fff;
+      --text: #1d1d1f;
+      --muted: #626268;
+      --line: #e7e7eb;
+      --hover: #f3f6fc;
+      --accent: #005fc7;
+      --accent-surface: #eaf3ff;
+      --shadow: 0 2px 8px rgb(0 0 0 / 3%);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #111113;
+      --surface: #1c1c1e;
+      --text: #f5f5f7;
+      --muted: #aaaab1;
+      --line: #333336;
+      --hover: #272a31;
+      --accent: #89bbff;
+      --accent-surface: #20344e;
+      --shadow: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--text); }
+    header { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .toolbar, main { width: min(100% - 48px, 1000px); margin-inline: auto; }
+    .toolbar { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { font-size: 14px; font-weight: 750; letter-spacing: .05em; }
+    .controls, .themes { display: flex; align-items: center; gap: 4px; }
+    .controls { gap: 8px; }
+    .themes { padding: 3px; border: 1px solid var(--line); background: var(--background); border-radius: 10px; }
+    button { color: var(--muted); font: inherit; cursor: pointer; border: 0; background: transparent; }
+    .theme { min-height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; white-space: nowrap; }
+    .theme[aria-pressed="true"] { background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-weight: 650; }
+    .refresh { width: 38px; height: 38px; border-radius: 10px; font-size: 21px; }
+    .refresh:hover, .theme:hover { color: var(--accent); }
+    main { padding-block: clamp(14px, 4vh, 44px); }
+    h1 { margin: 0 0 clamp(12px, 2.7vh, 28px); font-size: clamp(24px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.15; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px; min-width: 0; }
+    h2 { margin: 0 0 5px; padding: 0 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .row { display: flex; gap: 10px; min-height: 44px; align-items: center; padding: 0 8px; color: var(--text); text-decoration: none; border-radius: 9px; font-size: 15px; font-weight: 550; }
+    .row + .row { border-top: 1px solid var(--line); }
+    .row:hover { background: var(--hover); color: var(--accent); }
+    .row::after { content: ""; margin-left: auto; width: 6px; height: 6px; flex: none; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+    .featured { color: var(--accent); background: var(--accent-surface); font-weight: 700; padding-inline: 12px; }
+    .featured::after { border-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 600px) {
+      .toolbar, main { width: calc(100% - 28px); }
+      .grid { grid-template-columns: 1fr; gap: 7px; }
+      .panel { padding: 7px 9px; border-radius: 13px; }
+      h2 { margin-bottom: 2px; }
+      .row { min-height: 38px; }
+    }
+    @media (min-width: 601px) and (max-height: 430px) {
+      .toolbar { min-height: 44px; }
+      main { padding-block: 8px; }
+      h1 { font-size: 25px; margin-bottom: 8px; }
+      .grid { gap: 8px; }
+      .panel { padding: 7px; }
+      .row { min-height: 32px; }
+    }
+  </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="brand">
-    <img id="logo" class="logo" src="assets/logo-white.png" alt="Frameby">
-    <div class="word">FRAMEBY<small>DASHBOARD HUB</small></div>
-  </div>
-  <div class="top-right">
-    <div class="theme-toggle" role="group" aria-label="테마 전환">
-      <button id="btn-dark" class="theme-btn" type="button">🌙 다크</button>
-      <button id="btn-light" class="theme-btn" type="button">☀️ 라이트</button>
+  <header>
+    <div class="toolbar">
+      <span class="brand">FRAMEBY</span>
+      <div class="controls">
+        <div class="themes" role="group" aria-label="화면 테마">
+          <button class="theme" type="button" data-mode="light" aria-pressed="false">라이트</button>
+          <button class="theme" type="button" data-mode="dark" aria-pressed="false">다크</button>
+        </div>
+        <button class="refresh" type="button" aria-label="새로고침" title="새로고침">↻</button>
+      </div>
     </div>
-  </div>
-</div>
-
-<main>
-  <div class="grid" id="grid"></div>
-</main>
-
-<footer>각 대시보드 상단 네비게이션에서 언제든 다른 대시보드로 이동할 수 있습니다</footer>
-
-<button class="refresh-fab" id="refreshFab" type="button">
-  <span class="icon">🔄</span> 새로고침
-</button>
-
-<script>
-  // 대시보드 목록 — nav.js와 동일한 목록을 유지하세요
-  const SECTIONS = [
-    {
-      label: "Marketing",
-      items: [
-        { icon:"💰", tag:"매출", accent:"#5b8cff", name:"전체 플랫폼 매출", desc:"채널 합산 매출 · 판매량 추이", url:"https://frameby-marketing.github.io/MAIN-/" },
-        { icon:"📦", tag:"제품", accent:"#a78bfa", name:"제품별 성과", desc:"제품 단위 판매 · 전환 지표", url:"https://frameby-marketing.github.io/Product/" },
-        { icon:"📢", tag:"광고", accent:"#ff9f43", name:"광고", desc:"채널별 광고비 · 매출 대비 광고비", url:"https://frameby-marketing.github.io/ADS/" },
-      ],
-    },
-    {
-      label: "Finance & Admin",
-      items: [
-        { icon:"📈", tag:"현금", accent:"#34d399", name:"현금수지", desc:"현금수지 대시보드", url:"https://frameby-marketing.github.io/MARKETING-DASHBOARD/" },
-        { icon:"💵", tag:"이익", accent:"#60a5fa", name:"영업이익", desc:"영업이익 대시보드", url:"https://frameby-marketing.github.io/Profit/" },
-        { icon:"📊", tag:"관리", accent:"#f59e0b", name:"재무", desc:"재무 통합 관리", url:"https://frameby-marketing.github.io/Finance/" },
-      ],
-    },
-    {
-      label: "Operation",
-      items: [
-        { icon:"🚚", tag:"운영", accent:"#22d3ee", name:"운영 통합", desc:"운영 현황 통합 관리", url:"https://frameby-marketing.github.io/Operation/#overview" },
-      ],
-    },
-    {
-      label: "CX",
-      items: [
-        { icon:"🎧", tag:"고객", accent:"#f472b6", name:"고객관리 통합", desc:"고객관리 현황 통합", url:"https://frameby-marketing.github.io/CS/" },
-        { icon:"🔐", tag:"계정", accent:"#60a5fa", name:"계정 정보", desc:"로그인 정보 관리", url:"https://frameby-marketing.github.io/login/" },
-      ],
-    },
-  ];
-
-  const grid = document.getElementById("grid");
-  SECTIONS.forEach((section, idx)=>{
-    const sectionEl = document.createElement("div");
-    sectionEl.className = "section" + (idx > 0 ? " section-spaced" : "");
-
-    const head = document.createElement("div");
-    head.className = "section-head";
-    const dot = document.createElement("span");
-    dot.className = "section-dot";
-    const label = document.createElement("div");
-    label.className = "section-label";
-    label.textContent = section.label;
-    head.appendChild(dot);
-    head.appendChild(label);
-    sectionEl.appendChild(head);
-
-    const rowEl = document.createElement("div");
-    rowEl.className = "row row-left";
-    section.items.forEach(d=>{
-      const a = document.createElement("a");
-      a.className = "card";
-      a.href = d.url;
-      a.style.setProperty("--accent", d.accent);
-      a.innerHTML = `
-        <div class="card-top">
-          <div class="icon">${d.icon}</div>
-          <span class="tag">${d.tag}</span>
-        </div>
-        <h2>${d.name}</h2>
-        <p>${d.desc}</p>
-        <div class="card-foot">
-          <span class="live"><span class="dot"></span>연동됨</span>
-          <span class="go">바로가기 →</span>
-        </div>
-      `;
-      rowEl.appendChild(a);
-    });
-    sectionEl.appendChild(rowEl);
-    grid.appendChild(sectionEl);
-  });
-
-  // ---- 다크/라이트 모드 ----
-  const logoEl = document.getElementById("logo");
-  const btnDark = document.getElementById("btn-dark");
-  const btnLight = document.getElementById("btn-light");
-
-  function applyTheme(theme){
-    document.documentElement.setAttribute("data-theme", theme);
-    logoEl.src = theme === "light" ? "assets/logo-black.png" : "assets/logo-white.png";
-    btnDark.classList.toggle("active", theme === "dark");
-    btnLight.classList.toggle("active", theme === "light");
-    try { localStorage.setItem("theme", theme); } catch(e){}
-  }
-
-  let saved = "dark";
-  try { saved = localStorage.getItem("theme") || "dark"; } catch(e){}
-  applyTheme(saved);
-
-  btnDark.addEventListener("click", () => applyTheme("dark"));
-  btnLight.addEventListener("click", () => applyTheme("light"));
-  window.addEventListener("storage", (event) => {
-    if(event.key === "theme" && (event.newValue === "light" || event.newValue === "dark")){
-      applyTheme(event.newValue);
+  </header>
+  <main>
+    <h1>대시보드 허브</h1>
+    <div class="grid">
+      <section class="panel" aria-labelledby="marketing">
+        <h2 id="marketing">Marketing</h2>
+        <a class="row featured" href="https://frameby-marketing.github.io/Weekly/">주간 종합</a>
+      </section>
+      <section class="panel" aria-labelledby="finance">
+        <h2 id="finance">Finance &amp; Admin</h2>
+        <a class="row" href="https://frameby-marketing.github.io/MARKETING-DASHBOARD/">현금수지</a>
+        <a class="row" href="https://frameby-marketing.github.io/Profit/">영업이익</a>
+        <a class="row" href="https://frameby-marketing.github.io/Finance/">재무</a>
+      </section>
+      <section class="panel" aria-labelledby="operation">
+        <h2 id="operation">Operation</h2>
+        <a class="row" href="https://frameby-marketing.github.io/Operation/#overview">운영 통합</a>
+      </section>
+      <section class="panel" aria-labelledby="cx">
+        <h2 id="cx">CX</h2>
+        <a class="row" href="https://frameby-marketing.github.io/CS/">고객관리 통합</a>
+        <a class="row" href="https://frameby-marketing.github.io/login/">계정 정보</a>
+      </section>
+    </div>
+  </main>
+  <script>
+    const themeButtons = document.querySelectorAll("[data-mode]");
+    function applyTheme(theme, persist = false) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#111113" : "#f5f5f7";
+      themeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === theme)));
+      if (persist) {
+        try { localStorage.setItem("theme", theme); } catch {}
+      }
     }
-  });
-
-  // ---- 새로고침 버튼 ----
-  const refreshFab = document.getElementById("refreshFab");
-  refreshFab.addEventListener("click", () => {
-    refreshFab.classList.add("spinning");
-    setTimeout(() => location.reload(), 150);
-  });
-</script>
-
+    applyTheme(document.documentElement.dataset.theme);
+    themeButtons.forEach(button => button.addEventListener("click", () => applyTheme(button.dataset.mode, true)));
+    document.querySelector(".refresh").addEventListener("click", () => location.reload());
+    window.addEventListener("storage", event => {
+      if (event.key === "theme" && ["light", "dark"].includes(event.newValue)) applyTheme(event.newValue);
+    });
+  </script>
 </body>
 </html>
